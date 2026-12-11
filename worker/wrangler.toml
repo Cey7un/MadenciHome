@@ -1,0 +1,15 @@
+name = "madencihome-worker"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Her 15 dakikada bir çalışır:
+# 1) Supabase Free Tier'ın uyku moduna (7 günlük inaktivite) düşmesini engeller.
+# 2) Yaklaşan takvim etkinlikleri için Web Push bildirimlerini tetikler.
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Ortam değişkenlerini Cloudflare Dashboard veya `wrangler secret put` ile ekleyin:
+# SUPABASE_URL = "https://tyvnzxygbjjzadrkslge.supabase.co"
+# SUPABASE_SERVICE_ROLE_KEY = "..."
+# VAPID_PUBLIC_KEY = "..."
+# VAPID_PRIVATE_KEY = "..."

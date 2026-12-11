@@ -1,0 +1,22 @@
+name: Supabase Keep-Alive Cron
+
+on:
+  schedule:
+    # Her 6 saatte bir Supabase'i pingler; 7 günlük uyku (INACTIVE) modunu engeller.
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase Heartbeat
+        run: |
+          if [ -z "${{ vars.VITE_SUPABASE_URL }}" ] || [ -z "${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}" ]; then
+            echo "Supabase variables not set yet, skipping."
+            exit 0
+          fi
+          curl -fsS "${{ vars.VITE_SUPABASE_URL }}/rest/v1/system_heartbeat?select=*" \
+            -H "apikey: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}" \
+            -H "Authorization: Bearer ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}" > /dev/null
+          echo "Supabase keep-alive OK at $(date -u)"
