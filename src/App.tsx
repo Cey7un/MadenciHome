@@ -5,6 +5,7 @@ import {
   HeartPulse,
   Home,
   LayoutDashboard,
+  LogOut,
   Plug,
   Plus,
   ShoppingCart,
@@ -13,9 +14,11 @@ import {
   UtensilsCrossed,
   Wallet,
 } from 'lucide-react';
+import { AuthProvider, useAuth } from './core/auth/AuthContext';
 import { FamilyProvider, useFamily } from './core/data/FamilyContext';
 import { Phase2Provider, usePhase2 } from './core/data/Phase2Context';
 import type { NavTab } from './core/types';
+import { LoginView } from './modules/auth/LoginView';
 import { DashboardView } from './modules/dashboard/DashboardView';
 import { CalendarView } from './modules/calendar/CalendarView';
 import { TasksView } from './modules/tasks/TasksView';
@@ -30,6 +33,7 @@ import { QuickAddModal, type QuickAddTab } from './components/QuickAddModal';
 import { registerServiceWorker } from './core/notifications/pushManager';
 
 function AppShell() {
+  const { user, signOut } = useAuth();
   const {
     family,
     members,
@@ -118,6 +122,23 @@ function AppShell() {
               {syncStatus.connected ? 'Supabase Canlı' : 'Yerel Mod'}
             </span>
           </div>
+          {user && (
+            <div className="sidebar-user">
+              <span className="sidebar-user-email" title={user.email ?? ''}>
+                {user.email}
+              </span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => void signOut()}
+                title="Çıkış Yap"
+                aria-label="Çıkış Yap"
+                style={{ padding: '4px 6px' }}
+              >
+                <LogOut size={15} />
+              </button>
+            </div>
+          )}
         </div>
       </aside>
 
@@ -161,6 +182,18 @@ function AppShell() {
             >
               <Plus size={16} />
             </button>
+
+            {user && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => void signOut()}
+                title="Çıkış Yap"
+                aria-label="Çıkış Yap"
+              >
+                <LogOut size={16} />
+              </button>
+            )}
           </div>
         </header>
 
@@ -221,12 +254,39 @@ function AppShell() {
   );
 }
 
-export default function App() {
+function AuthGate() {
+  const { session, loading, isPasswordRecovery, authRequired } = useAuth();
+
+  if (authRequired) {
+    if (loading) {
+      return (
+        <div className="auth-loading">
+          <div className="brand-mark" style={{ width: 48, height: 48, borderRadius: 14 }}>
+            <Home size={26} />
+          </div>
+          <span>Oturum kontrol ediliyor...</span>
+        </div>
+      );
+    }
+
+    if (!session || isPasswordRecovery) {
+      return <LoginView />;
+    }
+  }
+
   return (
     <FamilyProvider>
       <Phase2Provider>
         <AppShell />
       </Phase2Provider>
     </FamilyProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AuthGate />
+    </AuthProvider>
   );
 }
